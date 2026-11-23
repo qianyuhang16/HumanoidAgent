@@ -6,7 +6,9 @@ import unittest
 from primitive_vla.contracts import Domain, Record
 from primitive_vla.memory import Memory
 from primitive_vla.planning import Decision, ModelPlanner
+from primitive_vla.planning.base import InvalidModelResponse
 from primitive_vla.runtime.agent import Agent
+from primitive_vla.runtime.session import Limits, Session
 from primitive_vla.skills import SkillStore
 from primitive_vla.tools.contracts import ToolResult
 from primitive_vla.tools.execution import ResourceManager
@@ -294,3 +296,179 @@ class PlanningRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('AND', first['query_semantics'])
         self.assertIn('keyword', first['hint'])
         self.assertEqual(len(planner.contexts[2].data['last_result']['records']), 1)
+
+    async def test_retry_after_failure_preserves_first_empty_planner_error_diagnostics(self):
+        image = self.memory.put_resource(b'synthetic post-grasp frame', 'image/png', 'Post-grasp view')
+        grasp = Provider(ToolResult({'value': 1}))
+        observe = Provider(ToolResult({'value': 1}, (image,)))
+        self.registry.register(spec('execution.grasp_bowl', Domain.EXECUTION), grasp)
+        self.registry.register(spec('state.observe', Domain.STATE), observe)
+        contexts = []
+
+        class RetryFailingPlanner:
+            def __init__(inner):
+                inner.calls = 0
+                inner.retry_calls = 0
+                inner.retry_phase = False
+                inner._api_key = 'sk-canary-secret'
+
+            async def decide(inner, context):
+                contexts.append(context)
+                inner.calls += 1
+                if inner.retry_phase:
+                    inner.retry_calls += 1
+                    local_path = '/Users/alice/private/config.json'
+                    _ = (inner._api_key, local_path, context.data['instructions'])
+                    raise RuntimeError()
+                if inner.calls == 1:
+                    return Decision('call_tool', {'name': 'execution.grasp_bowl', 'arguments': {'value': 1}})
+                if inner.calls == 2:
+                    return Decision('call_tool', {'name': 'state.observe', 'arguments': {'value': 1}})
+                return Decision('finish', {
+                    'outcome': 'failed',
+                    'message': 'Grasp bowl failed according to camera image',
+                    'evidence_ids': ['image_1'],
+                })
+
+        planner = RetryFailingPlanner()
+        session = self.make_agent(planner)
+        await self.agent.run(session.id)
+        self.assertEqual(session.status, 'failed')
+        self.assertEqual(planner.calls, 3)
+        self.assertEqual(grasp.executions, 1)
+        self.assertEqual(observe.executions, 1)
+        self.assertEqual(session.consecutive_errors, 0)
+
+        self.agent.respond(session.id, '再尝试一次')
+        planner.retry_phase = True
+        await self.agent.run(session.id)
+
+        self.assertEqual(session.status, 'budget_exhausted')
+        self.assertEqual(session.consecutive_errors, 5)
+        self.assertEqual(planner.retry_calls, 5)
+        self.assertEqual(session.decisions, 8)
+        self.assertEqual(grasp.executions, 1)
+        self.assertEqual(session.tool_calls, 2)
+        self.assertEqual(session.last_result, {'error': 'reasoning, retry, or time budget exhausted'})
+
+        history = list(reversed(self.memory.history(session.id, limit=None)))
+        retry_index = next(index for index, record in enumerate(history) if record.event_type == 'user_input')
+        user_input = history[retry_index]
+        self.assertEqual(user_input.payload['answer'], '再尝试一次')
+        self.assertEqual(session.user_input_record_id, user_input.id)
+
+        after_retry = history[retry_index + 1:]
+        self.assertEqual(len(after_retry), 5)
+        for record in after_retry:
+            self.assertEqual(record.session_id, session.id)
+            self.assertEqual(record.task_id, session.task_id)
+            self.assertEqual(record.event_type, 'action_result')
+            self.assertEqual(record.status, 'failed')
+            self.assertEqual(record.payload['kind'], 'planner_error')
+            self.assertEqual(record.payload['error'], '')
+            self.assertEqual(record.payload['error_type'], 'RuntimeError')
+            self.assertEqual(record.payload['stage'], 'planner_decide')
+            self.assertEqual(set(record.payload), {'error', 'kind', 'error_type', 'stage'})
+
+        self.assertEqual(session.first_error_record_id, after_retry[0].id)
+        self.assertEqual(session.last_result_record_id, after_retry[-1].id)
+        self.assertNotEqual(session.first_error_record_id, session.last_result_record_id)
+
+        self.agent.sessions.clear()
+        reloaded = self.agent.load_session(session.id)
+        self.assertEqual(reloaded.status, 'budget_exhausted')
+        self.assertEqual(reloaded.first_error_record_id, after_retry[0].id)
+        first_error = self.memory.evidence(reloaded.first_error_record_id)
+        self.assertEqual(first_error.session_id, session.id)
+        self.assertEqual(first_error.task_id, session.task_id)
+        self.assertEqual(first_error.payload, {
+            'error': '',
+            'kind': 'planner_error',
+            'error_type': 'RuntimeError',
+            'stage': 'planner_decide',
+        })
+        serialized_first = json.dumps(first_error.to_dict(), ensure_ascii=False)
+        for forbidden in ('sk-canary-secret', '/Users/alice', 'Traceback', context_instructions := contexts[0].data['instructions'][:24]):
+            self.assertNotIn(forbidden, serialized_first)
+        self.assertTrue(context_instructions)
+
+        for context in contexts[3:]:
+            visible = json.dumps(context.data, ensure_ascii=False) + '\n' + '\n'.join(
+                message.text for message, _ in context.messages
+            )
+            self.assertNotIn(session.id, visible)
+            self.assertNotIn(session.task_id, visible)
+            self.assertNotIn(first_error.id, visible)
+            self.assertNotIn('sk-canary-secret', visible)
+
+    async def test_planning_error_diagnostics_preserve_classification_stages_and_recovery(self):
+        class NonBuiltinError(Exception):
+            pass
+
+        step = 0
+
+        class MixedPlanner:
+            async def decide(inner, context):
+                nonlocal step
+                step += 1
+                if step == 1:
+                    raise TimeoutError()
+                if step == 2:
+                    return None
+                if step == 3:
+                    return Decision('not_an_action', {})
+                if step == 4:
+                    raise InvalidModelResponse('Use decide', [{'name': 'wrong', 'arguments': {}}])
+                if step == 5:
+                    return Decision('call_tool', {'name': 'state.inspect', 'arguments': {'value': float('nan')}})
+                if step == 6:
+                    return Decision('ask_user', {'question': 'Recovered?'})
+                if step == 7:
+                    raise NonBuiltinError()
+                raise ValueError('later error')
+
+        self.agent = Agent(MixedPlanner(), self.registry, self.memory, self.skills,
+                           ResourceManager(), Limits(max_consecutive_errors=6))
+        session = self.agent.create_session('Check error stages and recovery', 'r', 'test')
+        await self.agent.run(session.id)
+        self.assertEqual(session.status, 'waiting_user')
+        self.assertEqual(session.consecutive_errors, 0)
+        self.assertIsNone(session.first_error_record_id)
+
+        first_run_errors = [
+            record for record in reversed(self.memory.history(session.id, limit=None))
+            if record.event_type == 'action_result' and record.status == 'failed'
+        ]
+        self.assertEqual([(r.payload['kind'], r.payload['error_type'], r.payload['stage']) for r in first_run_errors], [
+            ('interface_error', 'TimeoutError', 'planner_decide'),
+            ('interface_error', 'TypeError', 'decision_validation'),
+            ('interface_error', 'jsonschema.exceptions.ValidationError', 'decision_validation'),
+            ('planner_error', 'primitive_vla.planning.base.InvalidModelResponse', 'planner_decide'),
+            ('planner_error', 'ValueError', 'decision_record'),
+        ])
+        self.assertEqual(first_run_errors[0].payload['error'], '')
+        self.assertEqual(first_run_errors[2].payload['attempted_action']['action'], 'not_an_action')
+        self.assertEqual(first_run_errors[3].payload['received_calls'], [{'name': 'wrong', 'arguments': {}}])
+
+        self.agent.respond(session.id, 'Continue')
+        self.agent.limits = Limits(max_consecutive_errors=2)
+        await self.agent.run(session.id)
+        self.assertEqual(session.status, 'budget_exhausted')
+        first_streak_error = self.memory.evidence(session.first_error_record_id)
+        last_streak_error = self.memory.evidence(session.last_result_record_id)
+        self.assertEqual(first_streak_error.payload, {
+            'error': '',
+            'kind': 'planner_error',
+            'error_type': f'{NonBuiltinError.__module__}.{NonBuiltinError.__name__}',
+            'stage': 'planner_decide',
+        })
+        self.assertEqual(last_streak_error.payload, {
+            'error': 'later error',
+            'kind': 'planner_error',
+            'error_type': 'ValueError',
+            'stage': 'planner_decide',
+        })
+
+        legacy = session.to_dict()
+        legacy.pop('first_error_record_id', None)
+        self.assertIsNone(Session.from_dict(legacy).first_error_record_id)

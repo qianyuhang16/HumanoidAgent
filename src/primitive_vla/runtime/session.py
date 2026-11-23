@@ -39,6 +39,7 @@ class Session:
     response: str | None = None
     last_result: dict[str, Any] = field(default_factory=dict)
     last_result_record_id: str | None = None
+    first_error_record_id: str | None = None
     user_input_record_id: str | None = None
     subscriptions: list[str] = field(default_factory=list)
     pending_status: str | None = None

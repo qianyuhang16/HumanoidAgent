@@ -122,11 +122,16 @@ class ContextBuilder:
                     last_result = call
                 else:
                     recent_calls.append(call)
-        image_resources = tuple(reversed(session.images.values()))
+        # Keep recent records first. Within one result, keep the provider's attachment order.
+        by_record = {}
+        for ref in session.images.values():
+            by_record.setdefault(ref["record_id"], []).append(ref)
+        image_resources = tuple(ref for refs in reversed(by_record.values()) for ref in refs)
         images = [{"ref": image_aliases[ref["id"]],
-                   **({"camera": ref["metadata"]["camera"]} if "camera" in ref["metadata"]
-                      else {"description": ref["description"]}),
-                   **{key: ref["metadata"][key] for key in ("width", "height") if key in ref["metadata"]}}
+                   **{key: ref["metadata"][key] for key in ("camera", "width", "height")
+                      if key in ref["metadata"]},
+                   **({"description": ref["description"]}
+                      if ref["description"].strip() or "camera" not in ref["metadata"] else {})}
                   for ref in image_resources]
         if latest_execution is not None:
             for label, ref in zip(images, image_resources):

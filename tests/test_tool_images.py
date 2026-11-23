@@ -105,11 +105,35 @@ class ToolImageTests(unittest.IsolatedAsyncioTestCase):
         await self.agent.run(self.session.id)
         request = self.requests[1]
         data = json.loads(request.messages[-1].text)
-        self.assertEqual(data, {'images': [{'ref': 'image_1', 'camera': 'front', 'width': 320, 'height': 240}]})
+        self.assertEqual(data, {'images': [{'ref': 'image_1', 'camera': 'front',
+                                          'description': 'Front camera', 'width': 320, 'height': 240}]})
         self.assertEqual(request.messages[-1].role, 'tool')
         self.assertEqual(pixels(request), [b'camera pixels'])
         for value in (image.id, image.uri, 'private-episode', 'simulation_steps'):
             self.assertNotIn(value, request.messages[-1].text)
+
+    async def test_final_request_preserves_provider_order_within_one_result(self):
+        older = self.memory.put_resource(b'older pixels', 'image/png', metadata={'camera': 'wrist'})
+        before = self.memory.put_resource(b'before pixels', 'image/png', 'Start', metadata={'camera': 'head'})
+        after = self.memory.put_resource(b'after pixels', 'image/png', 'End', metadata={'camera': 'head'})
+        newer = self.memory.put_resource(b'newer pixels', 'image/png', metadata={'camera': 'wrist'})
+        for name, refs in [('state.older', (older,)), ('state.pair', (before, after)), ('state.newer', (newer,))]:
+            self.registry.register(spec(name, output_schema={'type': 'object'}), Provider(ToolResult({}, refs)))
+        self.calls = [self.call('state.older'), self.call('state.pair'), self.call('state.newer'), self.stop()]
+        await self.agent.run(self.session.id)
+
+        pair_request = self.requests[2]
+        self.assertEqual(pixels(pair_request), [b'before pixels', b'after pixels'])
+        pair = json.loads(pair_request.messages[-1].text)['images']
+        self.assertEqual(pair, [
+            {'ref': 'image_2', 'camera': 'head', 'description': 'Start'},
+            {'ref': 'image_3', 'camera': 'head', 'description': 'End'},
+        ])
+        self.assertEqual(pixels(self.requests[3]), [b'after pixels', b'newer pixels'])
+        retained = [json.loads(message.text)['images'] for message in self.requests[3].messages
+                    if message.images]
+        self.assertEqual(retained, [[pair[1]], [{'ref': 'image_4', 'camera': 'wrist'}]])
+        self.assertEqual(self.session.resolve_image('image_2'), before.id)
 
     async def test_image_reference_survives_reordering_eviction_and_session_reload(self):
         images = [self.memory.put_resource(str(i).encode(), 'image/png', metadata={'camera': 'front'})

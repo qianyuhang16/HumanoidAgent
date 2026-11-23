@@ -45,6 +45,14 @@ async def interruptible(operation, control: asyncio.Event, timeout: float):
         await asyncio.gather(task, signal, return_exceptions=True)
 
 
+def _error_type(error: BaseException) -> str:
+    error_cls = type(error)
+    module = error_cls.__module__
+    if not module or module in {"builtins", "__main__"}:
+        return error_cls.__name__
+    return f"{module}.{error_cls.__name__}"
+
+
 class Agent:
     """A decision loop over events and capabilities, with no task-specific transition graph."""
 
@@ -183,29 +191,36 @@ class Agent:
                 context = self.context.build(session, active)
                 session.decisions += 1
                 self.memory.save_session(session.to_dict())
+                stage = "planner_decide"
                 try:
                     decision = await interruptible(self.planner.decide(context), control,
                                                    min(remaining, self.limits.decision_timeout))
                     if decision is INTERRUPTED:
                         break
+                    stage = "decision_validation"
                     ACTION_VALIDATOR.validate(asdict(decision))
+                    stage = "decision_record"
                     self.memory.write(Record(session.id, session.task_id, "planning", Domain.PLANNING,
                                              "decision", "selected", asdict(decision)))
                 except ValidationError as error:
                     self._feedback(session, {"error": error.message, "kind": "interface_error",
+                                             "error_type": _error_type(error), "stage": stage,
                                              "path": list(error.absolute_path),
                                              "attempted_action": asdict(decision)}, failed=True)
                     continue
                 except InvalidModelResponse as error:
                     self._feedback(session, {"error": str(error), "kind": "planner_error",
+                                             "error_type": _error_type(error), "stage": stage,
                                              "received_calls": error.received_calls}, failed=True)
                     continue
                 except (TypeError, TimeoutError) as error:
-                    self._feedback(session, {"error": str(error), "kind": "interface_error"}, failed=True)
+                    self._feedback(session, {"error": str(error), "kind": "interface_error",
+                                             "error_type": _error_type(error), "stage": stage}, failed=True)
                     continue
                 except Exception as error:
                     # Model adapter boundary; errors become evidence for the next decision.
-                    self._feedback(session, {"error": str(error), "kind": "planner_error"}, failed=True)
+                    self._feedback(session, {"error": str(error), "kind": "planner_error",
+                                             "error_type": _error_type(error), "stage": stage}, failed=True)
                     continue
                 if session.status != "running":
                     break
@@ -246,6 +261,10 @@ class Agent:
         record = self.memory.write(Record(session.id, session.task_id, "planning", Domain.PLANNING,
                                          "action_result", "failed" if failed else "completed", result))
         session.last_result_record_id = record.id
+        if not failed:
+            session.first_error_record_id = None
+        elif session.first_error_record_id is None:
+            session.first_error_record_id = record.id
 
     async def _dispatch(self, session: Session, decision: Decision, cursor: int, remaining: float) -> dict:
         action, args = decision.action, decision.arguments
