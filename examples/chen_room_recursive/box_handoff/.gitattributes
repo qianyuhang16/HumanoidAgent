@@ -1,0 +1,2 @@
+brain_runtime/** -text
+run_suite.sh text eol=lf

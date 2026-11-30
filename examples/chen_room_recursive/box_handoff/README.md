@@ -4,8 +4,24 @@ Run the room-recursive V4 planner in this branch against the original
 `brain-box-handoff-20261130-3adbed52baa9` Python package. This local entry
 combines this checkout's `src/primitive_vla` runtime, its V4 planner and the
 provided package's TaskAwareAgent, scene query, handoff and box verification.
-It needs Python 3.11+ with Pydantic 2, jsonschema, PyYAML and Pillow in the
-environment. Keep the received package unpacked and pass its root explicitly.
+It needs Python 3.11+ with Pydantic 2, jsonschema, PyYAML, Pillow and NumPy
+in the same environment. The received package imports NumPy when loading its
+scene contracts. `brain_runtime/` contains the original Python modules and skill
+definitions used by this rehearsal, copied from supplied revision `3adbed52baa9`.
+The navigation feedback module validates numeric poses. Navigation and manipulation
+providers in the rehearsal are simulated.
+
+To run all seven scenarios from a fresh checkout or source archive on Linux/WSL:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r examples/chen_room_recursive/box_handoff/requirements.txt
+PYTHON="$PWD/.venv/bin/python" bash examples/chen_room_recursive/box_handoff/run_suite.sh
+```
+
+With dependencies already available, set `PYTHON` to that interpreter and run only
+the last command. Each run writes fresh evidence under `~/box-handoff-runs/`.
+To compare against another unpacked delivery, set `BRAIN_ROOT` to its root.
 
 From the HumanoidAgent repository root, in a configured environment:
 
