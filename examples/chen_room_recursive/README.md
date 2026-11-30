@@ -24,3 +24,7 @@ and its verdict. The confirmed room stays at the starting room and
 See the [V4 walkthrough and adapter contract](planner/docs/room_recursive_variant.md)
 for replay, the V3 comparison, and the model-backed entry point. Run
 `python -m unittest discover -s tests -v` inside `planner/` for the offline tests.
+
+For the table-to-floor box task, the [offline handoff walkthrough](box_handoff/README.md)
+connects scene-memory target binding and V4 navigation to operator acceptance,
+whole-box dispatch and verification in the task ledger.

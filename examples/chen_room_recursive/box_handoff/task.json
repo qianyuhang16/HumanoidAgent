@@ -1,0 +1,8 @@
+{
+  "instruction": "Move the box on the table to the floor zone.",
+  "station": {"target_label": "table"},
+  "item": {"target_label": "box"},
+  "item_support_attribute": "support_id",
+  "destination": {"target_label": "floor zone"},
+  "start_room": "hall"
+}
