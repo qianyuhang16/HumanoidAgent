@@ -1,5 +1,7 @@
 # Searching for an unbound white bowl
 
+[System diagram and experimental results](RESULTS.md) · [Recorded outcomes and input hashes](results_619.json)
+
 This offline example uses the room-recursive V4 snapshot at `47b5842`. A search
 visit initially binds **only a known table or table surface**. V4 plans, simulates
 and verifies arrival at that anchor. A separate native STATE call then acquires
@@ -9,16 +11,35 @@ into the run's scene copy. A final V4 visit binds that observed instance.
 
 ## Run
 
-From the repository root, use Python 3.10+ with the repository's `jsonschema`
-4.23–4.x and PyYAML 6.x dependencies installed. Every output directory must be new.
+### Dependencies
 
-```powershell
-$hume = 'C:/Users/1/Downloads/HUME-upstream'
-python -B -m examples.chen_hypothesis_search --hume-root $hume --out runs/v5-two-rooms
+- Python 3.10+ with the repository's runtime dependencies: `jsonschema` 4.23–4.x
+  and PyYAML 6.x. Commands run from the repository root; every `--out` directory
+  must not exist yet.
+- Optional, supplied by you and not bundled: a local checkout of
+  [threefruits/HUME](https://github.com/threefruits/HUME) (MIT; exercised at
+  `c9e170887a037863a77d1d549239ad1ff9e7b55a`) for `--hume-root`, and a locally
+  **built** Fast Downward driver for `--fast-downward` (needs a POSIX system such
+  as Linux or WSL).
+- Optional external data: the D3-619 scene directory with `scene_graph.json` and
+  `scene_graph_edges.json` is not part of this repository. Point `--scene-dir`
+  (or `V5_SCENE_DIR` for the paired experiment) at your own copy.
 
-# Set $scene to the external d3_619_graph_20261022_094742_334872/scene directory.
-python -B -m examples.chen_hypothesis_search --hume-root $hume --scene-dir $scene --declare-single-region --out runs/v5-619
-python -B -m examples.chen_hypothesis_search --target table --scene-dir $scene --declare-single-region --out runs/v5-known-table
+### Two-room demo (no external data)
+
+```bash
+python -B -m examples.chen_hypothesis_search --out runs/v5-two-rooms
+python -B -m examples.chen_hypothesis_search --out runs/v5-two-rooms-hume --hume-root "$HUME_ROOT"
+```
+
+### External 619 graph (WSL/Linux)
+
+```bash
+export HUME_ROOT=/path/to/HUME SCENE=/path/to/619/scene FD=/path/to/fast-downward.py
+python -B -m examples.chen_hypothesis_search --out runs/v5-619 \
+  --scene-dir "$SCENE" --declare-single-region --hume-root "$HUME_ROOT" --fast-downward "$FD"
+python -B -m examples.chen_hypothesis_search --out runs/v5-known-table \
+  --target table --scene-dir "$SCENE" --declare-single-region
 ```
 
 The two-room fixture explicitly searches the east table, refutes that hypothesis,
@@ -106,6 +127,48 @@ python -m examples.chen_hypothesis_search --out /fresh/run \
   `search_budget_exhausted`, `no_untried_supported_anchor` or
   `model_proposed_no_location` (exit 3, nothing found); `error` for transport,
   HTTP, envelope, unusable proposal or solver failures (exit 4).
+- `QwenPolicy.display_order(listed, untried)` decides only the order in which
+  anchors and untried locations are shown to the model (default: ascending
+  source ID). The PDDL problem always uses ascending order.
+
+## Paired 619 experiment
+
+`python -m examples.chen_hypothesis_search.paired_surface_619` runs two arms on the
+619 graph. Arm A hides a synthetic white bowl on table 130, arm B on table 351;
+the other two known tables (of 130, 179, 351) are complete and empty. The bowl
+uses the runner's fixture parameters, centered on the table box and resting on
+its top. Both arms start from one recorded Qwen round-1 proposal (anchor 179),
+stored in `fixtures/seed_619_round1.json` as the canonical request-body digest,
+the model text and its source. It holds no headers, account data or raw logs.
+It is replayed once per arm, only if the current request has that digest (same
+619 files, same prompt, `--qwen-model qwen3.8-flash`). No recorded observation is
+reused: round 1 is verified in the current world and refutes 179. Each later
+round is an `update_hypotheses` request with only that arm's feedback.
+
+```bash
+export V5_HUME_ROOT=/path/to/HUME V5_SCENE_DIR=/path/to/619/scene \
+       V5_FAST_DOWNWARD=/path/to/fast-downward.py   # or pass the same flags
+# No network: stub model after the seed, real Fast Downward.
+python -B -m examples.chen_hypothesis_search.paired_surface_619 --out runs/pair-check --self-test
+python -B -m examples.chen_hypothesis_search.paired_surface_619 --out runs/pair-check-rev \
+  --self-test --reverse-display
+# Online (paid): key from the environment, never from arguments.
+read -rs DASHSCOPE_API_KEY && export DASHSCOPE_API_KEY
+python -B -m examples.chen_hypothesis_search.paired_surface_619 --out runs/pair-online \
+  [--reverse-display]
+```
+
+- `--reverse-display` keeps the seed request verbatim. From round 2 it shows the
+  anchors and untried locations in descending source ID, labelled
+  `descending source_id; carries no preference`. Nothing else changes.
+- The self-test stub picks the first location it is shown, so the expected
+  orders are A 179→130 and B 179→130→351, or with `--reverse-display`
+  A 179→351→130 and B 179→351.
+- Output: `paired_summary.json` (per arm: rounds, proposal source, generator
+  method, solver action, displayed order, verdicts, HTTP status and usage,
+  `checks_failed`), each arm's `<arm>.world.json`, and per-arm run directories
+  with `call_sources.json` marking the seed replay and every later call.
+  Exit 0 when no check failed, otherwise 1; 2 for CLI errors.
 
 ## Evidence and bounded replanning
 
@@ -129,7 +192,8 @@ anchor hypothesis. Global existence stays unknown. Incomplete coverage, ambiguou
 instances or inconsistent evidence keep the hypothesis unknown. Replanning
 considers each eligible anchor at most once and respects `--max-attempts` (1–10,
 default 3). An ambiguous known target, a failed navigation or exhausted search
-stops. Exit codes are 0 for completion, 3 for a stopped search and 2 for CLI errors.
+stops. Exit codes are 0 for completion, 3 for a stopped search, 4 for an error
+and 2 for CLI errors.
 
 `HypothesisProvider.propose` in `search.py` is the replacement point. It receives
 the target, current room, immutable known anchors, verdict history and reachable
@@ -141,14 +205,15 @@ scene's authored frame. All admitted deltas retain `synthetic: true`.
 
 ## Offline checks
 
-```powershell
-$env:HUME_ROOT = $hume
-$env:SCENE_619_DIR = $scene
+```bash
+export HUME_ROOT=/path/to/HUME SCENE_619_DIR=/path/to/619/scene   # both optional
 python -B -m unittest -v examples.chen_hypothesis_search.test_offline
 ```
 
-The two external-input tests skip when their respective variables are absent.
+Tests that need HUME or the 619 graph skip when their variables are absent.
 To exercise a locally built solver in the upstream test, set `V5_FAST_DOWNWARD`
-to its driver. The suite checks same-room and cross-room planning, negative
-and uncertain evidence, crossed navigation IDs, the direct known-target path,
-the derived binding and both original 619 file hashes.
+to its driver (also used by the paired test). The suite checks same-room and
+cross-room planning, negative and uncertain evidence, crossed navigation IDs,
+the direct known-target path, the derived binding, both original 619 file
+hashes, the Qwen client with an injected stub transport (no network), the
+display order, the seed fixture and both paired-experiment display orders.

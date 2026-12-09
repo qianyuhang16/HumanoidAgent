@@ -1,0 +1,26 @@
+{
+  "fixture": "v5_619_seed_round1_v1",
+  "source": {
+    "description": "Round 1 of a recorded online V5 run on the 619 scene graph (QwenPolicy.generate via DashScope compatible-mode chat completions).",
+    "model": "qwen3.8-flash",
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 2474,
+      "total_tokens": 2599,
+      "completion_tokens": 125,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 2474
+      }
+    }
+  },
+  "scene_hashes": {
+    "scene_graph.json": "4f79f1b86ad3335f7a100b65987ad0d4017bea0b78f46deec97d4c31652e1174",
+    "scene_graph_edges.json": "167087a7dc898c2afe4a8129d6b8c7dfbaa7a9d4a79e924d8fa8affc79f30a60"
+  },
+  "request_body_sha256_as_sent": "7ebbeeb7e8f38a81a01b0a36403fbca0fff6495ffab010bb3332bf3d10c37b1c",
+  "request_body_sha256_canonical": "71264851bd0d76442969ef77d070bcfdb0d4d4ab8c04de3fe35d35640d30e8c7",
+  "canonical_rule": "json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(',', ':')) encoded as UTF-8",
+  "assistant_content": "```json\n[\n    {\n        \"id\": \"h1\",\n        \"type\": \"object_existance\",\n        \"description\": \"There is a white bowl on the table at anchor179\",\n        \"content\": {\n            \"bowl1\": [\n                \"(Obj bowl1)\",\n                \"(Is bowl1 bowl)\",\n                \"(White bowl1)\",\n                \"(At bowl1 anchor179)\"\n            ]\n        },\n        \"condition\": \"\",\n        \"verification condition\": \"(At ?o ?l)\"\n    }\n]\n```",
+  "replay_note": "Only the model's text is replayed. No observation, verification or success from the recorded run is included."
+}

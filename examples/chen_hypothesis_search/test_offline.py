@@ -14,6 +14,7 @@ from .model import INITIAL, advance
 from .search import inventory, load_scene
 from .upstream import UpstreamPolicy
 from . import qwen
+from . import paired_surface_619 as paired
 
 
 def read(path):
@@ -192,19 +193,38 @@ class QwenStubTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def rehearse(self, model, dish_on=None, surfaces=None):
+    def rehearse(self, model, dish_on=None, surfaces=None, policy_class=qwen.QwenPolicy):
         for node in self.scene["nodes"]:
             node["caption"] = "A table near the dish rack." if node["id"] == dish_on else "A table."
         _, anchors, _ = inventory(self.scene)
         captions = {n["id"]: n["caption"] for n in self.scene["nodes"]}
-        policy = qwen.QwenPolicy(os.environ["HUME_ROOT"], "qwen-test-model", self.out / "model_calls",
-                                 {a.id: captions[a.id] for a in anchors}, send=model)
+        policy = policy_class(os.environ["HUME_ROOT"], "qwen-test-model", self.out / "model_calls",
+                              {a.id: captions[a.id] for a in anchors}, send=model)
         return asyncio.run(run(self.scene, self.start, self.basis, "white bowl", self.out,
                                fixture_surfaces(False) if surfaces is None else surfaces,
                                policy=policy))
 
     def audit_text(self):
         return "".join(p.read_text(encoding="utf-8") for p in (self.out / "model_calls").iterdir())
+
+    def test_display_order_default_and_reversed_after_first_feedback(self):
+        model = StubModel()
+        self.rehearse(model)
+        texts = [body["messages"][-1]["content"] for body, _ in model.requests]
+        self.assertTrue(all(f"'ordering': '{paired.ASCENDING}'" in t for t in texts))
+        self.out = self.out.with_name("reversed")
+        model = StubModel()
+        self.rehearse(model, policy_class=paired.ReversedAfterSeed)
+        first, second = [body["messages"][-1]["content"] for body, _ in model.requests]
+        self.assertIn(f"'ordering': '{paired.ASCENDING}'", first)
+        self.assertLess(first.index("'location': 'anchor10'"), first.index("'location': 'anchor20'"))
+        self.assertIn(f"'ordering': '{paired.DESCENDING}'", second)
+        self.assertLess(second.rindex("'location': 'anchor20'"), second.rindex("'location': 'anchor10'"))
+        sent = read(self.out / "hypothesis-02/hypothesis.json")["selection"]["observation_sent"]
+        self.assertEqual([a["source_id"] for a in sent["known_inspectable_anchors"]], [20, 10])
+        self.assertIn(repr(sent["known_inspectable_anchors"]), second)
+        # PDDL keeps the ascending object list.
+        self.assertIn("bowl anchor10 anchor20)", (self.out / "hypothesis-02/problem.pddl").read_text())
 
     def test_input_change_changes_first_table(self):
         model = StubModel()
@@ -307,3 +327,63 @@ class QwenStubTests(unittest.TestCase):
         self.assertEqual([r["anchor_id"] for r in result["rounds"]], [10])
         self.assertEqual((result["status"], len(model.requests)), ("error", 2))
         self.assertIn("not an untried", result["stop"]["detail"])
+
+
+class SeedFixtureTests(unittest.TestCase):
+    def test_fixture_is_minimal_and_holds_one_anchor179_hypothesis(self):
+        seed = read(paired.SEED_FILE)
+        self.assertEqual(set(seed), {"fixture", "source", "scene_hashes", "request_body_sha256_as_sent",
+                                     "request_body_sha256_canonical", "canonical_rule",
+                                     "assistant_content", "replay_note"})
+        text = paired.SEED_FILE.read_text(encoding="utf-8").lower()
+        for private in ("authorization", "bearer", "header", "api_key", "chatcmpl", "/users/", "/home/"):
+            self.assertNotIn(private, text)
+        literal = seed["assistant_content"].split("```json", 1)[1].split("```", 1)[0]
+        hypothesis = qwen.single_hypothesis(json.loads(literal), ["anchor130", "anchor179", "anchor351"])
+        self.assertIn("(At bowl1 anchor179)", hypothesis["content"]["bowl1"])
+
+    def test_seed_is_replayed_once_and_only_for_the_recorded_request(self):
+        seed = read(paired.SEED_FILE)
+        sender = paired.SeedThenModel(lambda *a: (200, b"online"), "stub", seed)
+        with self.assertRaises(ValueError):
+            sender(json.dumps({"model": "other"}).encode(), {}, 1)
+        self.assertFalse(sender.log[0]["request_identical_to_recorded"])
+        sender = paired.SeedThenModel(lambda *a: (200, b"online"), "stub",
+                                      dict(seed, request_body_sha256_canonical=paired.canonical_sha256(
+                                          {"model": "x"})))
+        status, raw = sender(json.dumps({"model": "x"}).encode(), {}, 1)
+        self.assertEqual(json.loads(raw)["choices"][0]["message"]["content"], seed["assistant_content"])
+        self.assertEqual(sender(b"{}", {}, 1), (200, b"online"))
+        self.assertEqual([c["source"] for c in sender.log],
+                         ["seed_replay_of_recorded_qwen_response", "stub"])
+
+
+@unittest.skipUnless(os.getenv("HUME_ROOT") and os.getenv("SCENE_619_DIR"),
+                     "set HUME_ROOT and SCENE_619_DIR to run the paired 619 experiment")
+class PairedSurfaceTests(unittest.TestCase):
+    def run_pair(self, reverse):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        out = Path(temp.name) / "pair"
+        with patch.dict(os.environ, {qwen.KEY_ENV: FAKE_KEY}):
+            result = paired.run_pair(Path(os.environ["SCENE_619_DIR"]), os.environ["HUME_ROOT"],
+                                     os.getenv("V5_FAST_DOWNWARD"), out, paired.stub_model,
+                                     "self_test_stub_model", reverse_display=reverse,
+                                     expect=paired.stub_expectation(reverse))
+        return out, result
+
+    def test_seed_then_stub_in_both_display_orders(self):
+        for reverse, orders in ((False, {"A_bowl_130": [179, 130], "B_bowl_351": [179, 130, 351]}),
+                                (True, {"A_bowl_130": [179, 351, 130], "B_bowl_351": [179, 351]})):
+            out, result = self.run_pair(reverse)
+            self.assertEqual(result["checks_failed"], [])
+            for arm, order in orders.items():
+                report = result["arms"][arm]
+                self.assertEqual([r["anchor_id"] for r in report["rounds"]], order)
+                self.assertEqual(report["rounds"][0]["proposal_source"],
+                                 "seed_replay_of_recorded_qwen_response")
+                self.assertTrue(report["call_sources"][0]["request_identical_to_recorded"])
+                self.assertIn("anchor130 anchor179 anchor351)",
+                              (out / arm / "hypothesis-02/problem.pddl").read_text())
+            self.assertNotIn(FAKE_KEY, "".join(p.read_text(encoding="utf-8")
+                                               for p in out.rglob("*.json")))

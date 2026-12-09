@@ -1,5 +1,7 @@
 # Primitive VLA — 通用具身 Agent 核心
 
+**V5 hypothesis search.** This branch adds HUME and Qwen hypothesis generation, Fast Downward planning, and verified object discovery to the frozen V4 room-recursive planner. [Run V5](examples/chen_hypothesis_search/README.md) · [Architecture and D3-619 results](examples/chen_hypothesis_search/RESULTS.md).
+
 以可替换的 Planning、Memory 和 Tool System 构成的事件驱动框架。Planning 决定下一步；
 Skill 描述使用知识；Provider 实现能力；Execution 管理控制资源；Verification 记录效果判断。
 

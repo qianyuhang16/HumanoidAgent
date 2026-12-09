@@ -212,6 +212,12 @@ class QwenPolicy:
             "hypothesis_id", "anchor_id", "region_id", "conclusion", "reason",
             "observation_record_id", "verification_record_id")})
 
+    def display_order(self, listed, untried):
+        """Order of anchors/locations shown to the model only; PDDL keeps ``listed``.
+
+        Experiments may override this; the default is ascending source ID."""
+        return listed, untried, "ascending source_id; carries no preference"
+
     def propose(self, target, room, anchors, history, hops):
         if target != "white bowl":
             return None
@@ -220,15 +226,16 @@ class QwenPolicy:
         untried = [f"anchor{a.id}" for a in listed if a.id not in tried]
         if not untried:
             return None
+        shown, shown_untried, ordering = self.display_order(listed, untried)
         observation = {
             "robot_region": room,
             "known_inspectable_anchors": [
                 {"location": f"anchor{a.id}", "source_id": a.id, "label": a.label,
                  "description": self.descriptions.get(a.id, ""), "region": a.region,
-                 "symbolic_room_hops": hops[a.id]} for a in listed],
-            "ordering": "ascending source_id; carries no preference",
+                 "symbolic_room_hops": hops[a.id]} for a in shown],
+            "ordering": ordering,
             "verified_feedback": self.feedback_rows,
-            "untried_locations": untried,
+            "untried_locations": shown_untried,
             "output_constraint": CONSTRAINT}
         last = self.feedback_rows[-1] if self.feedback_rows else None
         before = len(self.client.calls)

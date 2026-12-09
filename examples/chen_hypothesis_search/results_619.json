@@ -1,0 +1,330 @@
+{
+  "scope": "One D3-619 prior, one declared region, simulated observations and navigation.",
+  "model": "qwen3.8-flash",
+  "solver": "FastDownwardSolver",
+  "fast_downward_commit": "00e36209479b0159b3880ac9d73a19fcd57883e5",
+  "hume_commit": "c9e170887a037863a77d1d549239ad1ff9e7b55a",
+  "conditions": [
+    {
+      "condition": "single_original",
+      "hidden_bowl_anchor": 179,
+      "status": "completed",
+      "stop": null,
+      "binding_id": 373,
+      "physical_result_verified": false,
+      "source_summary_sha256": "42d57f94640df7597f18e47f588bdbe01a3d9a79662a53f5d9c01e834ce3ef1e",
+      "rounds": [
+        {
+          "anchor": 179,
+          "source": "online_dashscope",
+          "method": "generate",
+          "displayed_untried_locations": [
+            "anchor130",
+            "anchor179",
+            "anchor351"
+          ],
+          "conclusion": "success",
+          "reason": "observed one white bowl supported by this anchor"
+        }
+      ],
+      "api_calls": [
+        {
+          "round": 1,
+          "http_status": 200,
+          "tokens": 2599,
+          "request_body_sha256": "7ebbeeb7e8f38a81a01b0a36403fbca0fff6495ffab010bb3332bf3d10c37b1c"
+        }
+      ]
+    },
+    {
+      "condition": "single_shift_api_error",
+      "hidden_bowl_anchor": 351,
+      "status": "error",
+      "stop": {
+        "stage": "hypothesis_proposal",
+        "error_type": "ModelCallError",
+        "detail": "HTTP 400"
+      },
+      "binding_id": null,
+      "physical_result_verified": false,
+      "source_summary_sha256": "08c34077f08da55ec99106d73342f08fd7864988e23ada15a78fe7246342169e",
+      "rounds": [],
+      "api_calls": [
+        {
+          "round": 1,
+          "http_status": 400,
+          "tokens": null,
+          "request_body_sha256": "7ebbeeb7e8f38a81a01b0a36403fbca0fff6495ffab010bb3332bf3d10c37b1c"
+        }
+      ]
+    },
+    {
+      "condition": "single_shift",
+      "hidden_bowl_anchor": 351,
+      "status": "completed",
+      "stop": null,
+      "binding_id": 373,
+      "physical_result_verified": false,
+      "source_summary_sha256": "2f8e44c8f9120158a2cedd81b1ee445b28132805b1baa34067cda8aa25531e23",
+      "rounds": [
+        {
+          "anchor": 130,
+          "source": "online_dashscope",
+          "method": "generate",
+          "displayed_untried_locations": [
+            "anchor130",
+            "anchor179",
+            "anchor351"
+          ],
+          "conclusion": "uncertain",
+          "reason": "ambiguous detections or incomplete surface coverage"
+        },
+        {
+          "anchor": 179,
+          "source": "online_dashscope",
+          "method": "generate",
+          "displayed_untried_locations": [
+            "anchor179",
+            "anchor351"
+          ],
+          "conclusion": "failure",
+          "reason": "surveyed surface without a matching supported instance"
+        },
+        {
+          "anchor": 351,
+          "source": "online_dashscope",
+          "method": "update_hypotheses",
+          "displayed_untried_locations": [
+            "anchor351"
+          ],
+          "conclusion": "success",
+          "reason": "observed one white bowl supported by this anchor"
+        }
+      ],
+      "api_calls": [
+        {
+          "round": 1,
+          "http_status": 200,
+          "tokens": 2600,
+          "request_body_sha256": "7ebbeeb7e8f38a81a01b0a36403fbca0fff6495ffab010bb3332bf3d10c37b1c"
+        },
+        {
+          "round": 2,
+          "http_status": 200,
+          "tokens": 2729,
+          "request_body_sha256": "27cb6ee2e11537afdb025bfe5318deb99b686c1a81c6f6a6eda84db40e9d6f4e"
+        },
+        {
+          "round": 3,
+          "http_status": 200,
+          "tokens": 3686,
+          "request_body_sha256": "e4efc673fe15a225546d545431e04ca0fa8ead0f8151a2b599c386dee5a71605"
+        }
+      ]
+    },
+    {
+      "condition": "ascending",
+      "hidden_bowl_anchor": 130,
+      "status": "completed",
+      "stop": null,
+      "binding_id": 373,
+      "physical_result_verified": false,
+      "source_summary_sha256": "eb14b86bcdb026eb78771e850488c94c836a8a179cafe08c1ad4541b6bd46519",
+      "rounds": [
+        {
+          "anchor": 179,
+          "source": "seed_replay_of_recorded_qwen_response",
+          "method": "generate",
+          "displayed_untried_locations": [
+            "anchor130",
+            "anchor179",
+            "anchor351"
+          ],
+          "conclusion": "failure",
+          "reason": "surveyed surface without a matching supported instance"
+        },
+        {
+          "anchor": 130,
+          "source": "online_dashscope",
+          "method": "update_hypotheses",
+          "displayed_untried_locations": [
+            "anchor130",
+            "anchor351"
+          ],
+          "conclusion": "success",
+          "reason": "observed one white bowl supported by this anchor"
+        }
+      ],
+      "api_calls": [
+        {
+          "round": 2,
+          "http_status": 200,
+          "tokens": 3425,
+          "request_body_sha256": "53edef1e949037a0951e709f7c2acd618fbccee4824813160a70d350239bab56"
+        }
+      ]
+    },
+    {
+      "condition": "ascending",
+      "hidden_bowl_anchor": 351,
+      "status": "completed",
+      "stop": null,
+      "binding_id": 373,
+      "physical_result_verified": false,
+      "source_summary_sha256": "94d2efd951c4b5af4dd0b010d1630b403b55aed482f14f3e136e3262904bd214",
+      "rounds": [
+        {
+          "anchor": 179,
+          "source": "seed_replay_of_recorded_qwen_response",
+          "method": "generate",
+          "displayed_untried_locations": [
+            "anchor130",
+            "anchor179",
+            "anchor351"
+          ],
+          "conclusion": "failure",
+          "reason": "surveyed surface without a matching supported instance"
+        },
+        {
+          "anchor": 130,
+          "source": "online_dashscope",
+          "method": "update_hypotheses",
+          "displayed_untried_locations": [
+            "anchor130",
+            "anchor351"
+          ],
+          "conclusion": "failure",
+          "reason": "surveyed surface without a matching supported instance"
+        },
+        {
+          "anchor": 351,
+          "source": "online_dashscope",
+          "method": "update_hypotheses",
+          "displayed_untried_locations": [
+            "anchor351"
+          ],
+          "conclusion": "success",
+          "reason": "observed one white bowl supported by this anchor"
+        }
+      ],
+      "api_calls": [
+        {
+          "round": 2,
+          "http_status": 200,
+          "tokens": 3430,
+          "request_body_sha256": "6e57a129b850bc4931c9fe07b6b843495ac9d3d79be55ac75d846d3ca6899fcf"
+        },
+        {
+          "round": 3,
+          "http_status": 200,
+          "tokens": 4385,
+          "request_body_sha256": "a96f24e57cf0a22538dd23006dcbee6ff1f06059ccc8616853c3616ffe16eb62"
+        }
+      ]
+    },
+    {
+      "condition": "descending",
+      "hidden_bowl_anchor": 130,
+      "status": "completed",
+      "stop": null,
+      "binding_id": 373,
+      "physical_result_verified": false,
+      "source_summary_sha256": "969cd08ecfc1b1be5af7d3d98be38c65e1a5d681205407da68b3a5ce64da3c24",
+      "rounds": [
+        {
+          "anchor": 179,
+          "source": "seed_replay_of_recorded_qwen_response",
+          "method": "generate",
+          "displayed_untried_locations": [
+            "anchor130",
+            "anchor179",
+            "anchor351"
+          ],
+          "conclusion": "failure",
+          "reason": "surveyed surface without a matching supported instance"
+        },
+        {
+          "anchor": 351,
+          "source": "online_dashscope",
+          "method": "update_hypotheses",
+          "displayed_untried_locations": [
+            "anchor351",
+            "anchor130"
+          ],
+          "conclusion": "failure",
+          "reason": "surveyed surface without a matching supported instance"
+        },
+        {
+          "anchor": 130,
+          "source": "online_dashscope",
+          "method": "update_hypotheses",
+          "displayed_untried_locations": [
+            "anchor130"
+          ],
+          "conclusion": "success",
+          "reason": "observed one white bowl supported by this anchor"
+        }
+      ],
+      "api_calls": [
+        {
+          "round": 2,
+          "http_status": 200,
+          "tokens": 3430,
+          "request_body_sha256": "ef3f4134898e2dad89a3af567c003f14cf195a6fb16dd0db0fc292c4e9cbf122"
+        },
+        {
+          "round": 3,
+          "http_status": 200,
+          "tokens": 4393,
+          "request_body_sha256": "79c876db97a17e868f31ea3bd3baee0609556b2966f7830ca56979fd6922b1f8"
+        }
+      ]
+    },
+    {
+      "condition": "descending",
+      "hidden_bowl_anchor": 351,
+      "status": "completed",
+      "stop": null,
+      "binding_id": 373,
+      "physical_result_verified": false,
+      "source_summary_sha256": "33395d3195636ec6cb753dc10bcd78cf42b4af161ceb46b149bddb99c579a3ee",
+      "rounds": [
+        {
+          "anchor": 179,
+          "source": "seed_replay_of_recorded_qwen_response",
+          "method": "generate",
+          "displayed_untried_locations": [
+            "anchor130",
+            "anchor179",
+            "anchor351"
+          ],
+          "conclusion": "failure",
+          "reason": "surveyed surface without a matching supported instance"
+        },
+        {
+          "anchor": 351,
+          "source": "online_dashscope",
+          "method": "update_hypotheses",
+          "displayed_untried_locations": [
+            "anchor351",
+            "anchor130"
+          ],
+          "conclusion": "success",
+          "reason": "observed one white bowl supported by this anchor"
+        }
+      ],
+      "api_calls": [
+        {
+          "round": 2,
+          "http_status": 200,
+          "tokens": 3426,
+          "request_body_sha256": "28a376347726aeedbab50607a54b2df0af3aded86867ea3f8bcd4bec98200868"
+        }
+      ]
+    }
+  ],
+  "source_scene_sha256": {
+    "scene_graph.json": "4f79f1b86ad3335f7a100b65987ad0d4017bea0b78f46deec97d4c31652e1174",
+    "scene_graph_edges.json": "167087a7dc898c2afe4a8129d6b8c7dfbaa7a9d4a79e924d8fa8affc79f30a60"
+  }
+}
