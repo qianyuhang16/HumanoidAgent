@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -10,12 +11,48 @@ from unittest.mock import patch
 from .runner import fixture_surfaces, run
 from .inspection import SurfaceCamera, assess
 from .model import INITIAL, advance
-from .search import load_scene
+from .search import inventory, load_scene
 from .upstream import UpstreamPolicy
+from . import qwen
 
 
 def read(path):
     return json.loads(path.read_bytes())
+
+
+FAKE_KEY = "sk-offline-test-not-a-key"
+PAIR = re.compile(r"'location': '(anchor\d+)', 'source_id': \d+, 'label': '[^']*', "
+                  r"'description': '([^']*)'")
+
+
+def answer(hypotheses, fence="json", literal=None):
+    literal = json.dumps(hypotheses) if literal is None else literal
+    text = f"Justification: offline stub.\n```{fence}\n{literal}\n```"
+    return 200, json.dumps({"choices": [{"message": {"role": "assistant", "content": text,
+                                                     "reasoning_content": "hidden"}}],
+                            "usage": {"prompt_tokens": 1, "completion_tokens": 1}}).encode()
+
+
+def one(location, hid="h1"):
+    return [{"id": hid, "type": "object_existance", "description": f"white bowl on {location}",
+             "content": {"bowl1": ["(Obj bowl1)", "(Is bowl1 bowl)", "(White bowl1)",
+                                   f"(At bowl1 {location})"]},
+             "condition": "", "verification condition": "(At ?o ?l)"}]
+
+
+class StubModel:
+    """Reads only the request: picks an untried anchor whose description mentions a dish."""
+    def __init__(self, reply=None):
+        self.requests, self.reply = [], reply
+
+    def __call__(self, body, headers, timeout):
+        self.requests.append((json.loads(body), headers))
+        if self.reply:
+            return self.reply(json.loads(body))
+        prompt = json.loads(body)["messages"][-1]["content"]
+        untried = re.findall(r"anchor\d+", prompt.split("'untried_locations': [", 1)[1].split("]")[0])
+        dish = [loc for loc, text in PAIR.findall(prompt) if "dish" in text and loc in untried]
+        return answer(one((dish or untried)[0], f"h{len(self.requests)}"))
 
 
 class SearchTests(unittest.TestCase):
@@ -142,3 +179,131 @@ class SearchTests(unittest.TestCase):
         self.assertEqual((result["rounds"][0]["anchor_id"], result["status"]), (179, "completed"))
         for name, digest in result["source_hashes"].items():
             self.assertEqual(hashlib.sha256((graph / name).read_bytes()).hexdigest(), digest)
+
+
+@unittest.skipUnless(os.getenv("HUME_ROOT"), "set HUME_ROOT to run the author checkout")
+class QwenStubTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.out = Path(temp.name) / "run"
+        self.scene, self.start, self.basis = load_scene()
+        patcher = patch.dict(os.environ, {qwen.KEY_ENV: FAKE_KEY})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def rehearse(self, model, dish_on=None, surfaces=None):
+        for node in self.scene["nodes"]:
+            node["caption"] = "A table near the dish rack." if node["id"] == dish_on else "A table."
+        _, anchors, _ = inventory(self.scene)
+        captions = {n["id"]: n["caption"] for n in self.scene["nodes"]}
+        policy = qwen.QwenPolicy(os.environ["HUME_ROOT"], "qwen-test-model", self.out / "model_calls",
+                                 {a.id: captions[a.id] for a in anchors}, send=model)
+        return asyncio.run(run(self.scene, self.start, self.basis, "white bowl", self.out,
+                               fixture_surfaces(False) if surfaces is None else surfaces,
+                               policy=policy))
+
+    def audit_text(self):
+        return "".join(p.read_text(encoding="utf-8") for p in (self.out / "model_calls").iterdir())
+
+    def test_input_change_changes_first_table(self):
+        model = StubModel()
+        result = self.rehearse(model, dish_on=20)
+        self.assertEqual([(r["anchor_id"], r["conclusion"]) for r in result["rounds"]], [(20, "success")])
+        self.assertEqual(result["status"], "completed")
+        selection = read(self.out / "hypothesis-01/hypothesis.json")["selection"]
+        self.assertEqual((selection["generator_method"], selection["actions"][-1]),
+                         ("generate", ["verify_h1", "robot", "bowl1", "anchor20"]))
+        self.assertIn("(At bowl1 anchor20)", (self.out / "hypothesis-01/problem.pddl").read_text())
+
+        self.out = self.out.with_name("run-b")
+        model = StubModel()
+        result = self.rehearse(model, dish_on=10)
+        self.assertEqual([(r["anchor_id"], r["conclusion"]) for r in result["rounds"]],
+                         [(10, "failure"), (20, "success")])
+        second = read(self.out / "hypothesis-02/hypothesis.json")["selection"]
+        self.assertEqual(second["generator_method"], "update_hypotheses")
+        last_prompt = model.requests[1][0]["messages"][-1]["content"]
+        self.assertIn("Hypothesis h1 is verified to be false", last_prompt)
+        self.assertIn(result["rounds"][0]["observation_record_id"], last_prompt)
+        self.assertEqual(len(model.requests), 2)
+
+    def test_audit_has_no_key_no_reasoning_and_no_world(self):
+        model = StubModel()
+        self.rehearse(model, dish_on=20)
+        body, headers = model.requests[0]
+        self.assertEqual(headers["Authorization"], "Bearer " + FAKE_KEY)
+        self.assertEqual((body["model"], body["enable_thinking"]), ("qwen-test-model", False))
+        self.assertNotIn("top_p", body)
+        text = self.audit_text()
+        self.assertNotIn(FAKE_KEY, text)
+        self.assertNotIn("hidden", text)
+        self.assertIn('"usage"', text)
+        prompt = json.dumps(body)
+        for leak in ("camera-track", "support_id", "detections", "geometry_source"):
+            self.assertNotIn(leak, prompt)
+        self.assertLess(prompt.index("anchor10"), prompt.index("anchor20"))
+
+    def test_http_error_is_an_error_not_a_miss(self):
+        model = StubModel(lambda body: (500, b'{"error": "server"}'))
+        result = self.rehearse(model)
+        self.assertEqual((result["status"], result["stop"]["stage"]), ("error", "hypothesis_proposal"))
+        self.assertEqual((result["rounds"], len(model.requests)), ([], 1))
+        self.assertFalse((self.out / "hypothesis-01").exists())
+
+    def test_unusable_proposals_are_errors(self):
+        for reply in (lambda b: answer(one("anchor10") + one("anchor20", "h2")),
+                      lambda b: answer(one("anchor99")),
+                      lambda b: (200, b"not json")):
+            self.out = self.out.with_name(self.out.name + "x")
+            result = self.rehearse(StubModel(reply))
+            self.assertEqual((result["status"], result["rounds"]), ("error", []))
+
+    def test_empty_list_is_a_declined_search(self):
+        result = self.rehearse(StubModel(lambda body: answer([])))
+        self.assertEqual((result["status"], result["stop"]), ("stopped", "model_proposed_no_location"))
+
+    def test_missing_key_sends_nothing(self):
+        model = StubModel()
+        with patch.dict(os.environ, {qwen.KEY_ENV: ""}):
+            result = self.rehearse(model)
+        self.assertEqual((result["status"], model.requests), ("error", []))
+
+    def test_python_fence_reaches_author_parser_and_raw_text_is_kept(self):
+        literal = repr(one("anchor20"))  # Python literal, single quotes
+        result = self.rehearse(StubModel(lambda b: answer(None, "python", literal)))
+        self.assertEqual((result["status"], result["rounds"][0]["anchor_id"]), ("completed", 20))
+        response = read(self.out / "model_calls/call-01.response.json")
+        self.assertIn("```python", response["body"]["choices"][0]["message"]["content"])
+        self.assertEqual(response["fence_language_normalized_for_author_parser"], "python->json")
+        selection = read(self.out / "hypothesis-01/hypothesis.json")["selection"]
+        self.assertEqual(selection["model_hypothesis"]["content"], one("anchor20")[0]["content"])
+
+    def test_unparseable_completion_is_a_proposal_error_with_summary(self):
+        broken = "[{'id': 'h1', 'type': 'object_existance',"
+        for fence in ("python", "json", ""):
+            self.out = self.out.with_name(self.out.name + "x")
+            result = self.rehearse(StubModel(lambda b: answer(None, fence, broken)))
+            self.assertEqual((result["status"], result["stop"]["error_type"]),
+                             ("error", "ProposalRejected"))
+            self.assertIn("SyntaxError", result["stop"]["detail"])
+            self.assertEqual(read(self.out / "summary.json")["status"], "error")
+            self.assertEqual(result["rounds"], [])
+
+    def test_pddl_names_compare_case_insensitively_without_rewriting(self):
+        hypothesis = one("ANCHOR20", "H1")
+        hypothesis[0]["content"]["bowl1"] = ["(OBJ bowl1) (Is bowl1 Bowl) (White BOWL1)",
+                                             "(At bowl1 ANCHOR20)"]
+        result = self.rehearse(StubModel(lambda b: answer(hypothesis)))
+        self.assertEqual((result["status"], result["rounds"][0]["anchor_id"]), ("completed", 20))
+        selection = read(self.out / "hypothesis-01/hypothesis.json")["selection"]
+        self.assertEqual(selection["model_hypothesis"]["id"], "H1")
+        self.assertEqual(selection["actions"][-1], ["verify_h1", "robot", "bowl1", "anchor20"])
+        self.assertIn("verify_H1", (self.out / "hypothesis-01/domain.pddl").read_text())
+
+    def test_no_fallback_choice_when_model_names_a_tried_anchor(self):
+        model = StubModel(lambda b: answer(one("anchor10", f"h{len(model.requests)}")))
+        result = self.rehearse(model, surfaces={10: {"coverage": "complete", "detections": []}})
+        self.assertEqual([r["anchor_id"] for r in result["rounds"]], [10])
+        self.assertEqual((result["status"], len(model.requests)), ("error", 2))
+        self.assertIn("not an untried", result["stop"]["detail"])

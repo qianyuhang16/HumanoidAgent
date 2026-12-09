@@ -38,30 +38,45 @@ class FixtureCompletions:
 class InspectionPlanReader:
     """Ground the positive approach/verify branch of this example's fixed domain only."""
     def solve(self, domain, problem, *, optimal=False):
-        hid, = re.findall(r"\(:action verify_([\w-]+)\s", domain)
-        related, = re.findall(r"\(related " + re.escape(hid) + r" ([\w-]+)\)", problem)
-        place, = re.findall(r"\(At " + re.escape(related) + r" (anchor\d+)\)", problem)
-        if f"(Location {place})" not in problem or "(At robot origin)" not in problem:
+        # PDDL names are case-insensitive; report them lowercased like Fast Downward.
+        hid, = re.findall(r"\(:action verify_([\w-]+)\s", domain, re.I)
+        related, = re.findall(r"\(related\s+" + re.escape(hid) + r"\s+([\w-]+)\)", problem, re.I)
+        place, = re.findall(r"\(At\s+" + re.escape(related) + r"\s+(anchor\d+)\)", problem, re.I)
+        hid, related, place = hid.lower(), related.lower(), place.lower()
+        flat = " ".join(problem.lower().split())
+        if f"(location {place})" not in flat or "(at robot origin)" not in flat:
             raise ValueError("HUME model refers to an unavailable search location")
         return [["approach", "robot", "origin", place], ["verify_" + hid, "robot", related, place]]
 
 
+def load_author_modules(root):
+    """Import the author's classes from ``root`` only and fingerprint every loaded module."""
+    root = Path(root).resolve(strict=True)
+    sys.path.insert(0, str(root))
+    try:
+        from hume.planning.mobile_manipulation.hypotheses import HypothesisGenerator
+        from hume.planning.mobile_manipulation.symbolic import MobileManipulationPlanner
+        from hume.planning.solver import FastDownwardSolver
+        import hume
+    finally:
+        sys.path.remove(str(root))
+    modules = [m for name, m in sys.modules.items() if name == "hume" or name.startswith("hume.")]
+    if not all(Path(m.__file__).resolve().is_relative_to(root / "hume") for m in modules):
+        raise ValueError("HUME import origin differs from --hume-root")
+    sources = {str(Path(m.__file__).resolve().relative_to(root)).replace("\\", "/"):
+               sha256(Path(m.__file__).read_bytes()).hexdigest() for m in modules}
+    return SimpleNamespace(HypothesisGenerator=HypothesisGenerator, sources=sources,
+                           MobileManipulationPlanner=MobileManipulationPlanner,
+                           FastDownwardSolver=FastDownwardSolver, version=hume.__version__)
+
+
 class UpstreamPolicy:
     def __init__(self, root, *, fast_downward=None, solver=None):
-        root = Path(root).resolve(strict=True)
-        sys.path.insert(0, str(root))
-        try:
-            from hume.planning.mobile_manipulation.hypotheses import HypothesisGenerator
-            from hume.planning.mobile_manipulation.symbolic import MobileManipulationPlanner
-            from hume.planning.solver import FastDownwardSolver
-            import hume
-        finally:
-            sys.path.remove(str(root))
-        modules = [m for name, m in sys.modules.items() if name == "hume" or name.startswith("hume.")]
-        if not all(Path(m.__file__).resolve().is_relative_to(root / "hume") for m in modules):
-            raise ValueError("HUME import origin differs from --hume-root")
-        self.sources = {str(Path(m.__file__).resolve().relative_to(root)).replace("\\", "/"):
-                        sha256(Path(m.__file__).read_bytes()).hexdigest() for m in modules}
+        author = load_author_modules(root)
+        HypothesisGenerator = author.HypothesisGenerator
+        MobileManipulationPlanner = author.MobileManipulationPlanner
+        FastDownwardSolver = author.FastDownwardSolver
+        self.sources = author.sources
         self.client = FixtureCompletions()
         self.generator = HypothesisGenerator(client=self.client)
         self.solver = (FastDownwardSolver(executable=fast_downward, fallback_to_satisficing=False)
@@ -71,7 +86,7 @@ class UpstreamPolicy:
                                                  solver=self.solver)
         self.hypotheses = []
         self.last_feedback = None
-        self.version = hume.__version__
+        self.version = author.version
 
     def feedback(self, verified_round):
         self.last_feedback = dict(verified_round)

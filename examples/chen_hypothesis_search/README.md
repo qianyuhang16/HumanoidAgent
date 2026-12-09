@@ -61,6 +61,52 @@ pink-bowl footage, measured room partition or robot observation is used.
   process-group timeout handling. Solver errors stop the run. Neither path uses a
   model SDK, API key, remote planner, simulator service or physical controller.
 
+## Online Qwen hypotheses (paid, opt-in)
+
+`--qwen-model <id>` is the only switch that enables network requests. It requires
+`--hume-root`, allows at most 3 rounds and reads the key from `DASHSCOPE_API_KEY`
+(never from arguments, never written). Requests go to the fixed endpoint
+`https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions` with the
+standard library, one attempt per round, no retry.
+
+```bash
+read -rs DASHSCOPE_API_KEY && export DASHSCOPE_API_KEY
+python -m examples.chen_hypothesis_search --out /fresh/run \
+  --scene-dir "$scene" --declare-single-region \
+  --hume-root /path/to/HUME --qwen-model qwen3.8-flash \
+  [--fast-downward /abs/fast-downward.py]
+```
+
+- There is no ranking, preset or recommended anchor. The model sees the known
+  inspectable anchors sorted by source ID (label, source caption, region, room
+  hops), the untried location symbols and the verified feedback so far. The
+  simulated world (detections, support, geometry) never enters a request.
+- The author's `HypothesisGenerator.generate` (round 1, or after an inconclusive
+  round) or `update_hypotheses` (after a refutation) sends the author's prompts
+  through `DashScopeClient`. The returned hypothesis goes unchanged into
+  `build_augmented_model`, and the solver's `verify_*` action names the anchor
+  V4 navigates to. Exactly one object-existence hypothesis over listed symbols is
+  accepted; anything else is an error. Nothing is filled in from fixtures.
+- Adaptations, all recorded per call: the client replaces the OpenAI SDK; text
+  message parts are joined into strings; `top_p=0` and `frequency_penalty` are
+  dropped; `enable_thinking=false` is sent; the author's classification call is
+  skipped because every goal predicate is already declared; the observation for
+  an update travels in the author's action-history argument, the only state the
+  update prompt reads; an opening ```python/```py/```JSON fence tag is renamed to
+  ```json before the author's parser sees the text (the literal is untouched and
+  the audited response keeps the original). Parser failures are proposal errors.
+- PDDL names are compared case-insensitively, as Fast Downward reports them in
+  lowercase. The prompt asks for a lowercase id; the hypothesis itself is never
+  rewritten and a tried or unlisted location is never replaced by another.
+- Audit: `model_calls/call-NN.request.json` (body, redacted header) and
+  `call-NN.response.json` (HTTP status, body, usage, elapsed time; any
+  `reasoning_content` is removed and flagged). `hypothesis-NN/hypothesis.json`
+  holds the observation sent, the model hypothesis, the PDDL and the plan.
+- Outcomes are separate: `completed` (exit 0); `stopped` with
+  `search_budget_exhausted`, `no_untried_supported_anchor` or
+  `model_proposed_no_location` (exit 3, nothing found); `error` for transport,
+  HTTP, envelope, unusable proposal or solver failures (exit 4).
+
 ## Evidence and bounded replanning
 
 `hypothesis-NN/hypothesis.json` captures model expectations before action.

@@ -116,9 +116,19 @@ async def run(scene, start, basis, target, out, surfaces, *, limit=3, policy=Non
                 leg = v4.planner.room_plan.plan_leg(scene["overlay"], room, region)
                 if not leg["stop"]:
                     hops.update({a.id: leg["hop_count"] for a in anchors if a.region == region})
-            proposal = policy.propose(target, room, anchors, tuple(history), hops)
+            try:
+                proposal = policy.propose(target, room, anchors, tuple(history), hops)
+            except (RuntimeError, ValueError, SyntaxError, TypeError) as exc:
+                # A failed or unusable model answer is an error, never "not found".
+                report.update(status="error", stop={"stage": "hypothesis_proposal",
+                                                    "error_type": type(exc).__name__,
+                                                    "detail": str(exc)})
+                return report
             if proposal is None:
                 report["stop"] = "no_untried_supported_anchor"
+                return report
+            if proposal.get("declined"):
+                report.update(stop="model_proposed_no_location", declined=proposal)
                 return report
             anchor = next((a for a in anchors if a.id == proposal["anchor_id"]), None)
             if (anchor is None or anchor.id not in hops or anchor.id in {i for i, _ in history}
@@ -190,7 +200,7 @@ async def run(scene, start, basis, target, out, surfaces, *, limit=3, policy=Non
                       final_navigation_command_id=command)
         return report
     except (ValueError, KeyError, TypeError, OSError) as exc:
-        report["stop"] = {"error_type": type(exc).__name__, "detail": str(exc)}
+        report.update(status="error", stop={"error_type": type(exc).__name__, "detail": str(exc)})
         return report
     finally:
         await router.close()
