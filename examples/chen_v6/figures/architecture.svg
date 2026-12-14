@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="636" viewBox="0 0 1080 636" role="img" aria-labelledby="title desc">
+<title id="title">V6 | From a task instruction to a verified simulation step</title><desc id="desc">Two alternative Qwen drafts go through the same task contract and compiler. The offline host observes current state, previews one skill, then checks new evidence before advancing. An unresolved call is queried by its original ID.</desc>
+<defs>
+<marker id="arr0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#415c71"/></marker>
+<marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#006956"/></marker>
+<marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#36556c"/></marker>
+<marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#604a24"/></marker>
+<marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#102d43"/></marker>
+</defs><g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1080" height="636" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="32" y="35" font-size="17" fill="#006956" font-weight="700" text-anchor="start">SCENE GRAPH TASK PLANNER    /    V6</text>
+<text x="32" y="76" font-size="32" fill="#102d43" font-weight="700" text-anchor="start" data-room="1004">From instruction to verified step</text>
+<text x="1048" y="35" font-size="17" fill="#415c71" font-weight="700" text-anchor="end" data-room="308">OFFLINE REPLAY</text>
+<path d="M32 100 H1048" stroke-width="1.5" fill="none" stroke="#c5d5df" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="32" y="135" font-size="16" fill="#36556c" font-weight="700" text-anchor="start">01    RECORDED MODEL DRAFTS</text>
+<text x="391" y="135" font-size="16" fill="#415c71" font-weight="700" text-anchor="start">02    LOCAL COMPILER</text>
+<text x="750" y="135" font-size="16" fill="#006956" font-weight="700" text-anchor="start">03    PLAN FILE</text>
+<rect x="32" y="153" width="303" height="77" rx="13" fill="#f1f5f8" stroke="#c5d5df" stroke-width="1.5"/>
+<circle cx="62" cy="191" r="15" fill="#36556c" stroke="none" stroke-width="0"/>
+<text x="62" y="197" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">A</text>
+<text x="88" y="198" font-size="21" fill="#102d43" font-weight="700" text-anchor="start">Draft directly</text>
+<rect x="32" y="244" width="303" height="77" rx="13" fill="#f1f5f8" stroke="#c5d5df" stroke-width="1.5"/>
+<circle cx="62" cy="282" r="15" fill="#36556c" stroke="none" stroke-width="0"/>
+<text x="62" y="288" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">B</text>
+<text x="88" y="289" font-size="21" fill="#102d43" font-weight="700" text-anchor="start">Write rules, then draft</text>
+<path d="M335 191 H361 V282 H335" stroke-width="2.3" fill="none" stroke="#36556c" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M361 236 H385" stroke-width="2.3" fill="none" stroke="#36556c" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)"/>
+<rect x="391" y="153" width="306" height="168" rx="13" fill="#ffffff" stroke="#c5d5df" stroke-width="1.5"/>
+<text x="413" y="190" font-size="22" fill="#102d43" font-weight="700" text-anchor="start" data-room="265">Check the task contract</text>
+<path d="M415 220 l5 5 l9 -11" stroke-width="2.5" fill="none" stroke="#006956" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="440" y="225" font-size="19" fill="#415c71" font-weight="400" text-anchor="start" data-room="234">Match permitted goals</text>
+<path d="M415 252 l5 5 l9 -11" stroke-width="2.5" fill="none" stroke="#006956" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="440" y="257" font-size="19" fill="#415c71" font-weight="400" text-anchor="start" data-room="234">Protect named objects</text>
+<path d="M415 284 l5 5 l9 -11" stroke-width="2.5" fill="none" stroke="#006956" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="440" y="289" font-size="19" fill="#415c71" font-weight="400" text-anchor="start" data-room="234">Resolve dependencies</text>
+<path d="M697 236 H744" stroke-width="2.3" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)"/>
+<rect x="750" y="153" width="298" height="168" rx="13" fill="#e8f7f1" stroke="#91c9b7" stroke-width="1.5"/>
+<text x="772" y="190" font-size="23" fill="#006956" font-weight="700" text-anchor="start" font-family="Consolas, Menlo, monospace">plan.json</text>
+<text x="772" y="226" font-size="19" fill="#102d43" font-weight="400" text-anchor="start">Tasks and constraints</text>
+<text x="772" y="256" font-size="19" fill="#102d43" font-weight="400" text-anchor="start">Skills and dependencies</text>
+<text x="772" y="292" font-size="19" fill="#006956" font-weight="700" text-anchor="start">Execution disabled</text>
+<path d="M899 321 V361" stroke-width="2.3" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)"/>
+<text x="918" y="349" font-size="18" fill="#415c71" font-weight="400" text-anchor="start">Load plan</text>
+<rect x="32" y="367" width="1016" height="252" rx="14" fill="#f1f5f8" stroke="#c5d5df" stroke-width="1.5"/>
+<text x="48" y="402" font-size="16" fill="#006956" font-weight="700" text-anchor="start">04    SIMULATED TASK LOOP</text>
+<path d="M670 419 V394 H701" stroke-width="2.1" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#arr0)"/>
+<text x="712" y="401" font-size="18" fill="#415c71" font-weight="700" text-anchor="start" data-room="329">No reply → query the same call ID</text>
+<rect x="48" y="420" width="204" height="99" rx="13" fill="#ffffff" stroke="#c5d5df" stroke-width="1.5"/>
+<rect x="296" y="420" width="220" height="99" rx="13" fill="#ffffff" stroke="#c5d5df" stroke-width="1.5"/>
+<rect x="560" y="420" width="220" height="99" rx="13" fill="#ffffff" stroke="#c5d5df" stroke-width="1.5"/>
+<rect x="824" y="420" width="208" height="99" rx="13" fill="#e8f7f1" stroke="#97cbbb" stroke-width="1.5"/>
+<text x="150" y="459" font-size="22" fill="#102d43" font-weight="700" text-anchor="middle" data-room="202">Select a goal</text>
+<text x="150" y="493" font-size="18" fill="#415c71" font-weight="400" text-anchor="middle" data-room="201">Prerequisites met</text>
+<text x="406" y="459" font-size="22" fill="#102d43" font-weight="700" text-anchor="middle" data-room="202">Observe</text>
+<text x="406" y="493" font-size="18" fill="#415c71" font-weight="400" text-anchor="middle" data-room="201">Read current facts</text>
+<text x="670" y="459" font-size="22" fill="#102d43" font-weight="700" text-anchor="middle" data-room="202">Preview a skill</text>
+<text x="670" y="493" font-size="18" fill="#415c71" font-weight="400" text-anchor="middle" data-room="201">Simulated call only</text>
+<text x="928" y="459" font-size="22" fill="#006956" font-weight="700" text-anchor="middle" data-room="202">Verify effect</text>
+<text x="928" y="493" font-size="18" fill="#415c71" font-weight="400" text-anchor="middle" data-room="201">Fresh observation</text>
+<path d="M252 470 h38" stroke-width="2.3" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)"/>
+<path d="M516 470 h38" stroke-width="2.3" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)"/>
+<path d="M780 470 h38" stroke-width="2.3" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)"/>
+<path d="M928 519 V551 H406 V526" stroke-width="2.1" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#arr0)"/>
+<rect x="442" y="533" width="410" height="34" rx="0" fill="#f1f5f8" stroke="none" stroke-width="1.5"/>
+<text x="647" y="558" font-size="18" fill="#415c71" font-weight="700" text-anchor="middle" data-room="400">Stale evidence → observe again or pause</text>
+<path d="M990 519 V590 H150 V526" stroke-width="2.4" fill="none" stroke="#006956" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr1)"/>
+<rect x="377" y="572" width="384" height="35" rx="0" fill="#f1f5f8" stroke="none" stroke-width="1.5"/>
+<text x="569" y="597" font-size="20" fill="#006956" font-weight="700" text-anchor="middle" data-room="368">Verified → next goal or finish</text>
+</g></svg>

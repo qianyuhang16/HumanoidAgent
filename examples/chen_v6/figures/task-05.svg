@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="528" viewBox="0 0 1080 528" role="img" aria-labelledby="title desc">
+<title id="title">Task 05 | One plan, three possible decisions</title><desc id="desc">The same simulated shelf, box and blue-cup plan yields three outcomes. A fresh observation allows staging. Stale observations pause the task. Missing acknowledgement triggers a query for the original box call.</desc>
+<defs>
+<marker id="arr0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#415c71"/></marker>
+<marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#006956"/></marker>
+<marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#36556c"/></marker>
+<marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#604a24"/></marker>
+<marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#102d43"/></marker>
+</defs><g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1080" height="528" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="32" y="35" font-size="17" fill="#006956" font-weight="700" text-anchor="start">V6    /    CASE 05</text>
+<text x="32" y="76" font-size="32" fill="#102d43" font-weight="700" text-anchor="start" data-room="1004">When can the blue cup move?</text>
+<text x="1048" y="35" font-size="17" fill="#415c71" font-weight="700" text-anchor="end" data-room="308">SIMULATED TRACES</text>
+<path d="M32 100 H1048" stroke-width="1.5" fill="none" stroke="#c5d5df" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="32" y="125" width="300" height="92" rx="13" fill="#ffffff" stroke="#c5d5df" stroke-width="1.5"/>
+<text x="182" y="162" font-size="22" fill="#102d43" font-weight="700" text-anchor="middle" data-room="282">Shelve the bowl</text>
+<text x="182" y="193" font-size="19" fill="#36556c" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">shelve_bowl</text>
+<rect x="390" y="125" width="300" height="92" rx="13" fill="#ffffff" stroke="#c5d5df" stroke-width="1.5"/>
+<text x="540" y="162" font-size="22" fill="#102d43" font-weight="700" text-anchor="middle" data-room="282">Move the empty box</text>
+<text x="540" y="193" font-size="19" fill="#36556c" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">move_box</text>
+<rect x="748" y="125" width="300" height="92" rx="13" fill="#ffffff" stroke="#c5d5df" stroke-width="1.5"/>
+<text x="898" y="162" font-size="22" fill="#102d43" font-weight="700" text-anchor="middle" data-room="282">Center the blue cup</text>
+<text x="898" y="193" font-size="19" fill="#36556c" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">stage_blue</text>
+<path d="M332 171 H383" stroke-width="2.3" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)"/>
+<path d="M690 171 H741" stroke-width="2.3" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)"/>
+<text x="48" y="259" font-size="16" fill="#415c71" font-weight="700" text-anchor="start">TRACE</text>
+<text x="164" y="259" font-size="16" fill="#415c71" font-weight="700" text-anchor="start">AFTER THE BOX STEP</text>
+<text x="505" y="259" font-size="16" fill="#415c71" font-weight="700" text-anchor="start">HOST DECISION</text>
+<text x="887" y="259" font-size="16" fill="#415c71" font-weight="700" text-anchor="start">VERIFIED</text>
+<rect x="32" y="277" width="1016" height="52" rx="8" fill="#e8f7f1" stroke="none" stroke-width="1.5"/>
+<text x="49" y="310" font-size="19" fill="#006956" font-weight="700" text-anchor="start" font-family="Consolas, Menlo, monospace" data-room="108">nominal</text>
+<text x="164" y="310" font-size="20" fill="#102d43" font-weight="400" text-anchor="start" data-room="276">Fresh frame, center clear</text>
+<path d="M445 303 h32" stroke-width="2.1" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)"/>
+<circle cx="518" cy="303" r="14" fill="#006956" stroke="none" stroke-width="0"/>
+<path d="M511 303 l5 5 l10 -11" stroke-width="2.8" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="546" y="310" font-size="20" fill="#006956" font-weight="700" text-anchor="start" data-room="304">Center the cup and verify</text>
+<circle cx="888" cy="303" r="8" fill="#006956" stroke="#006956" stroke-width="1.8"/>
+<circle cx="912" cy="303" r="8" fill="#006956" stroke="#006956" stroke-width="1.8"/>
+<circle cx="936" cy="303" r="8" fill="#006956" stroke="#006956" stroke-width="1.8"/>
+<text x="966" y="310" font-size="19" fill="#102d43" font-weight="700" text-anchor="start">3 of 3</text>
+<rect x="32" y="339" width="1016" height="52" rx="8" fill="#f8f5ee" stroke="none" stroke-width="1.5"/>
+<text x="49" y="372" font-size="19" fill="#604a24" font-weight="700" text-anchor="start" font-family="Consolas, Menlo, monospace" data-room="108">stale</text>
+<text x="164" y="372" font-size="20" fill="#102d43" font-weight="400" text-anchor="start" data-room="276">Stale again after retry</text>
+<path d="M445 365 h32" stroke-width="2.1" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)"/>
+<circle cx="518" cy="365" r="14" fill="#604a24" stroke="none" stroke-width="0"/>
+<path d="M514 359 v12 M522 359 v12" stroke-width="3.7" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="546" y="372" font-size="20" fill="#604a24" font-weight="700" text-anchor="start" data-room="304">Pause after one retry</text>
+<circle cx="888" cy="365" r="8" fill="#006956" stroke="#006956" stroke-width="1.8"/>
+<circle cx="912" cy="365" r="8" fill="#006956" stroke="#006956" stroke-width="1.8"/>
+<circle cx="936" cy="365" r="8" fill="#ffffff" stroke="#006956" stroke-width="1.8"/>
+<text x="966" y="372" font-size="19" fill="#102d43" font-weight="700" text-anchor="start">2 of 3</text>
+<rect x="32" y="401" width="1016" height="52" rx="8" fill="#f1f5f8" stroke="none" stroke-width="1.5"/>
+<text x="49" y="434" font-size="19" fill="#36556c" font-weight="700" text-anchor="start" font-family="Consolas, Menlo, monospace" data-room="108">lost</text>
+<text x="164" y="434" font-size="20" fill="#102d43" font-weight="400" text-anchor="start" data-room="276">No reply from the box skill</text>
+<path d="M445 427 h32" stroke-width="2.1" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)"/>
+<circle cx="518" cy="427" r="14" fill="#36556c" stroke="none" stroke-width="0"/>
+<text x="518" y="434" font-size="20" fill="#ffffff" font-weight="700" text-anchor="middle">?</text>
+<text x="546" y="434" font-size="20" fill="#36556c" font-weight="700" text-anchor="start" data-room="304">Query the original call ID</text>
+<circle cx="888" cy="427" r="8" fill="#006956" stroke="#006956" stroke-width="1.8"/>
+<circle cx="912" cy="427" r="8" fill="#ffffff" stroke="#006956" stroke-width="1.8"/>
+<circle cx="936" cy="427" r="8" fill="#ffffff" stroke="#006956" stroke-width="1.8"/>
+<text x="966" y="434" font-size="19" fill="#102d43" font-weight="700" text-anchor="start">1 of 3</text>
+<text x="32" y="496" font-size="20" fill="#415c71" font-weight="400" text-anchor="start" data-room="1016">Filled dots mark verified goals. The white cup must stay in place throughout the task.</text>
+</g></svg>

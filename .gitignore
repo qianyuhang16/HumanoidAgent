@@ -29,3 +29,9 @@ workspace/robocasa/*
 !workspace/robocasa/runtime/
 !workspace/robocasa/requirements.txt
 !workspace/robocasa/README.md
+
+# Local V6 replay results and provider receipts.
+/runs/v6*/
+/v6-private-cache/
+/examples/chen_v6/**/response.raw
+/examples/chen_v6/**/receipt.json

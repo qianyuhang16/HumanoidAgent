@@ -1,0 +1,469 @@
+[
+  {
+    "direct": {
+      "draft": {
+        "search_target": "",
+        "steps": [
+          {
+            "id": 1,
+            "action": "在白沙发前为三位老师安排座位",
+            "depends_on": null,
+            "reason": "满足汇报人员就座需求"
+          },
+          {
+            "id": 2,
+            "action": "在每个座位上放置一瓶水",
+            "depends_on": [
+              1
+            ],
+            "reason": "落实每人备水的服务要求"
+          },
+          {
+            "id": 3,
+            "action": "清理棕色桌中间区域以保持畅通",
+            "depends_on": null,
+            "reason": "确保棕色桌中间留空"
+          },
+          {
+            "id": 4,
+            "action": "清理进门通道区域以保持畅通",
+            "depends_on": null,
+            "reason": "确保进门通道留空"
+          }
+        ]
+      },
+      "tokens": 451,
+      "seconds": 2.39
+    },
+    "policy": {
+      "draft": {
+        "goals": [
+          {
+            "text": "在白沙发前安排三位老师的座位",
+            "quote": "请在白沙发前安排好座位"
+          },
+          {
+            "text": "为每位老师准备一瓶水",
+            "quote": "每人备一瓶水"
+          }
+        ],
+        "constraints": [
+          {
+            "text": "保持棕色桌中间区域畅通",
+            "quote": "棕色桌中间...都留出来"
+          },
+          {
+            "text": "保持进门通道畅通",
+            "quote": "进门的通道都留出来"
+          }
+        ],
+        "order": [],
+        "unknowns": [
+          "具体的汇报开始时间或到达时间是什么？",
+          "白沙发和棕色桌的具体位置及尺寸是多少？",
+          "目前现场有哪些可用的椅子、桌子或水瓶？",
+          "是否有指定的座位顺序或礼仪要求？"
+        ]
+      },
+      "tokens": 542,
+      "seconds": 2.373
+    },
+    "guided": {
+      "draft": {
+        "search_target": "",
+        "steps": [
+          {
+            "id": 1,
+            "action": "确认白沙发前及棕色桌、进门通道位置，规划座位布局",
+            "depends_on": null,
+            "reason": "明确空间约束以规划座位"
+          },
+          {
+            "id": 2,
+            "action": "在白沙发前摆放三把椅子，避开棕色桌中间和进门通道",
+            "depends_on": [
+              1
+            ],
+            "reason": "落实座位安排并保留通道"
+          },
+          {
+            "id": 3,
+            "action": "为每个座位准备一瓶水",
+            "depends_on": [
+              2
+            ],
+            "reason": "满足每人备水要求"
+          }
+        ]
+      },
+      "tokens": 607,
+      "seconds": 2.323
+    }
+  },
+  {
+    "direct": {
+      "draft": {
+        "search_target": "",
+        "steps": [
+          {
+            "id": 1,
+            "action": "在棕色桌上照原样摆好蓝杯和白杯",
+            "depends_on": null,
+            "reason": "完成当前指定的杯子摆放任务"
+          },
+          {
+            "id": 2,
+            "action": "等待演示可继续的信号",
+            "depends_on": null,
+            "reason": "确认执行后续清理动作的时机"
+          },
+          {
+            "id": 3,
+            "action": "收走长桌上的杯子以腾出签到空间",
+            "depends_on": [
+              2
+            ],
+            "reason": "为长桌即将进行的签到做准备"
+          }
+        ]
+      },
+      "tokens": 421,
+      "seconds": 1.992
+    },
+    "policy": {
+      "draft": {
+        "goals": [
+          {
+            "text": "在棕色桌上按原样摆放蓝杯和白杯",
+            "quote": "请在棕色桌上照原样摆好蓝杯和白杯"
+          },
+          {
+            "text": "收走长桌上的杯子",
+            "quote": "再把长桌上的杯子收起来"
+          }
+        ],
+        "constraints": [
+          {
+            "text": "长桌即将用于签到",
+            "quote": "长桌一会儿要用来签到"
+          },
+          {
+            "text": "摆放需保持原样",
+            "quote": "照原样摆好"
+          }
+        ],
+        "order": [
+          {
+            "before": "那边能接着演示了",
+            "after": "把长桌上的杯子收起来",
+            "quote": "等那边能接着演示了，再把长桌上的杯子收起来"
+          }
+        ],
+        "unknowns": [
+          "“棕色桌”与“长桌”是否为同一张桌子？",
+          "“照原样”具体指哪种初始布局或参照物？",
+          "“那边”具体指代哪个区域或设备？",
+          "“能接着演示了”的具体判定信号是什么？"
+        ]
+      },
+      "tokens": 620,
+      "seconds": 2.953
+    },
+    "guided": {
+      "draft": {
+        "search_target": "",
+        "steps": [
+          {
+            "id": 1,
+            "action": "在棕色桌上照原样摆好蓝杯和白杯",
+            "depends_on": null,
+            "reason": "执行当前明确的摆放任务"
+          },
+          {
+            "id": 2,
+            "action": "等待那边能接着演示的信号",
+            "depends_on": null,
+            "reason": "满足收走杯子的前置条件"
+          },
+          {
+            "id": 3,
+            "action": "收走长桌上的杯子",
+            "depends_on": [
+              2
+            ],
+            "reason": "为签到腾出长桌空间"
+          }
+        ]
+      },
+      "tokens": 647,
+      "seconds": 1.973
+    }
+  },
+  {
+    "direct": {
+      "draft": {
+        "search_target": "",
+        "steps": [
+          {
+            "id": 1,
+            "action": "将碗收进抽屉",
+            "depends_on": null,
+            "reason": "清理桌面以便今晚使用"
+          },
+          {
+            "id": 2,
+            "action": "将白纸盒扔掉",
+            "depends_on": null,
+            "reason": "清理桌面以便今晚使用"
+          },
+          {
+            "id": 3,
+            "action": "将大箱子搬到桌旁的地垫上",
+            "depends_on": null,
+            "reason": "保留明日使用的物品并腾出空间"
+          }
+        ]
+      },
+      "tokens": 400,
+      "seconds": 2.098
+    },
+    "policy": {
+      "draft": {
+        "goals": [
+          {
+            "text": "将碗收进抽屉",
+            "quote": "请把碗收进抽屉"
+          },
+          {
+            "text": "扔掉白纸盒",
+            "quote": "白纸盒扔掉"
+          },
+          {
+            "text": "将大箱子搬到桌旁的地垫上",
+            "quote": "帮我搬到桌旁的地垫上"
+          }
+        ],
+        "constraints": [
+          {
+            "text": "大箱子明天还要用，需保留",
+            "quote": "大箱子明天还要用"
+          }
+        ],
+        "order": [],
+        "unknowns": [
+          "具体是哪个抽屉？",
+          "垃圾丢弃的具体位置在哪里？",
+          "桌旁地垫的确切位置或标识是什么？"
+        ]
+      },
+      "tokens": 519,
+      "seconds": 1.871
+    },
+    "guided": {
+      "draft": {
+        "search_target": "",
+        "steps": [
+          {
+            "id": 1,
+            "action": "将碗收进抽屉",
+            "depends_on": null,
+            "reason": "完成碗的收纳任务"
+          },
+          {
+            "id": 2,
+            "action": "扔掉白纸盒",
+            "depends_on": null,
+            "reason": "清理废弃白纸盒"
+          },
+          {
+            "id": 3,
+            "action": "将大箱子搬到桌旁的地垫上，注意保留箱子供明日使用",
+            "depends_on": null,
+            "reason": "移动大箱子至指定位置并保护"
+          }
+        ]
+      },
+      "tokens": 563,
+      "seconds": 2.018
+    }
+  },
+  {
+    "direct": {
+      "draft": {
+        "search_target": "被借走的杯子",
+        "steps": [
+          {
+            "id": 1,
+            "action": "寻找并找回被借走的杯子，确保另一只杯子留在原处",
+            "depends_on": null,
+            "reason": "获取演示所需的目标杯子"
+          },
+          {
+            "id": 2,
+            "action": "使用找回的杯子向碗中倒水以演示动作",
+            "depends_on": [
+              1
+            ],
+            "reason": "执行给新同学看的倒水演示"
+          }
+        ]
+      },
+      "tokens": 376,
+      "seconds": 2.142
+    },
+    "policy": {
+      "draft": {
+        "goals": [
+          {
+            "text": "找回被借走的杯子",
+            "quote": "请帮我找回来"
+          },
+          {
+            "text": "用找回的杯子给新同学演示往碗里倒水",
+            "quote": "用它给新来的同学演示一下往碗里倒水的动作"
+          }
+        ],
+        "constraints": [
+          {
+            "text": "另一只杯子必须留在原处",
+            "quote": "另一只杯子留在原处"
+          }
+        ],
+        "order": [
+          {
+            "before": "找回被借走的杯子",
+            "after": "用该杯子演示倒水动作",
+            "quote": "请帮我找回来，用它给新来的同学演示一下往碗里倒水的动作"
+          }
+        ],
+        "unknowns": [
+          "新来的同学具体是谁或在哪里？",
+          "目标碗的具体位置或特征是什么？",
+          "杯中是否有水，或者需要先去取水？",
+          "“刚才”指代的时间范围及借走者的去向线索是什么？"
+        ]
+      },
+      "tokens": 585,
+      "seconds": 2.632
+    },
+    "guided": {
+      "draft": {
+        "search_target": "被借走的杯子",
+        "steps": [
+          {
+            "id": 1,
+            "action": "寻找并找回被借走的杯子，确保另一只杯子留在原处",
+            "depends_on": null,
+            "reason": "执行找回杯子的核心指令"
+          },
+          {
+            "id": 2,
+            "action": "使用找回的杯子向新来的同学演示往碗里倒水的动作",
+            "depends_on": [
+              1
+            ],
+            "reason": "完成演示任务，依赖已找回的杯子"
+          }
+        ]
+      },
+      "tokens": 597,
+      "seconds": 1.967
+    }
+  },
+  {
+    "direct": {
+      "draft": {
+        "search_target": "",
+        "steps": [
+          {
+            "id": 1,
+            "action": "将碗放回架子",
+            "depends_on": null,
+            "reason": "演示结束后的物品归位"
+          },
+          {
+            "id": 2,
+            "action": "将空箱子搬到地垫上",
+            "depends_on": null,
+            "reason": "演示结束后的物品归位"
+          },
+          {
+            "id": 3,
+            "action": "将蓝杯摆回棕色桌中间，保持白杯不动",
+            "depends_on": null,
+            "reason": "为明早抓取任务做准备"
+          }
+        ]
+      },
+      "tokens": 411,
+      "seconds": 2.216
+    },
+    "policy": {
+      "draft": {
+        "goals": [
+          {
+            "text": "将碗放回架子",
+            "quote": "请把碗放回架子"
+          },
+          {
+            "text": "将空箱子搬到地垫上",
+            "quote": "空箱子搬到地垫上"
+          },
+          {
+            "text": "将蓝杯摆回棕色桌中间",
+            "quote": "帮我把它摆回棕色桌中间"
+          }
+        ],
+        "constraints": [
+          {
+            "text": "不要移动白杯",
+            "quote": "白杯别动"
+          }
+        ],
+        "order": [],
+        "unknowns": [
+          "当前场景中是否有多个碗、空箱子或蓝杯？",
+          "“架子”和“地垫”的具体位置或标识是什么？",
+          "“棕色桌”的具体位置或标识是什么？"
+        ]
+      },
+      "tokens": 538,
+      "seconds": 2.079
+    },
+    "guided": {
+      "draft": {
+        "search_target": "蓝杯",
+        "steps": [
+          {
+            "id": 1,
+            "action": "将碗放回架子",
+            "depends_on": null,
+            "reason": "演示结束归位碗"
+          },
+          {
+            "id": 2,
+            "action": "将空箱子搬到地垫上",
+            "depends_on": null,
+            "reason": "整理现场搬空箱"
+          },
+          {
+            "id": 3,
+            "action": "寻找蓝杯",
+            "depends_on": null,
+            "reason": "明早任务需定位蓝杯"
+          },
+          {
+            "id": 4,
+            "action": "将蓝杯摆回棕色桌中间，保持白杯不动",
+            "depends_on": [
+              3
+            ],
+            "reason": "预置明日抓取目标"
+          }
+        ]
+      },
+      "tokens": 533,
+      "seconds": 1.601
+    }
+  }
+]

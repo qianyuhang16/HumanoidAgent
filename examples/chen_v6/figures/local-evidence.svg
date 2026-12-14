@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="493" viewBox="0 0 1080 493" role="img" aria-labelledby="title desc">
+<title id="title">Local depth | What the geometry can and cannot prove</title><desc id="desc">The synthetic vision record identifies a bowl and a table without an on relation. Local depth can propose a relation, but cannot rule out a hidden spacer or prove direct contact.</desc>
+<defs>
+<marker id="arr0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#415c71"/></marker>
+<marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#006956"/></marker>
+<marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#36556c"/></marker>
+<marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#604a24"/></marker>
+<marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#102d43"/></marker>
+</defs><g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1080" height="493" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="32" y="35" font-size="17" fill="#006956" font-weight="700" text-anchor="start">V6    /    SEPARATE EXAMPLE</text>
+<text x="32" y="76" font-size="32" fill="#102d43" font-weight="700" text-anchor="start" data-room="1004">Can depth recover a missing relation?</text>
+<text x="1048" y="35" font-size="17" fill="#415c71" font-weight="700" text-anchor="end" data-room="308">SYNTHETIC DATA</text>
+<path d="M32 100 H1048" stroke-width="1.5" fill="none" stroke="#c5d5df" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="32" y="126" width="425" height="273" rx="13" fill="#ffffff" stroke="#c5d5df" stroke-width="1.5"/>
+<text x="54" y="161" font-size="16" fill="#415c71" font-weight="700" text-anchor="start">SCHEMATIC</text>
+<rect x="69" y="299" width="352" height="29" rx="4" fill="#b99873" stroke="none" stroke-width="1.5"/>
+<circle cx="75" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="95" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="115" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="135" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="155" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="175" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="195" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="215" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="235" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="255" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="275" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="295" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="315" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="335" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="355" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="375" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="395" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<circle cx="415" cy="297" r="3.7" fill="#006956" stroke="none" stroke-width="0"/>
+<path d="M161 211 Q170 276 222 282 H266 Q315 276 327 211 Z" stroke-width="3" fill="#f5c2d5" stroke="#a64068" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="244" cy="211" rx="83" ry="13" fill="#ffe9ef" stroke="#a64068" stroke-width="3"/>
+<circle cx="161" cy="211" r="4" fill="#a64068" stroke="none" stroke-width="0"/>
+<circle cx="171" cy="245" r="4" fill="#a64068" stroke="none" stroke-width="0"/>
+<circle cx="190" cy="263" r="4" fill="#a64068" stroke="none" stroke-width="0"/>
+<circle cx="207" cy="275" r="4" fill="#a64068" stroke="none" stroke-width="0"/>
+<circle cx="223" cy="282" r="4" fill="#a64068" stroke="none" stroke-width="0"/>
+<circle cx="266" cy="282" r="4" fill="#a64068" stroke="none" stroke-width="0"/>
+<circle cx="287" cy="273" r="4" fill="#a64068" stroke="none" stroke-width="0"/>
+<circle cx="310" cy="253" r="4" fill="#a64068" stroke="none" stroke-width="0"/>
+<circle cx="319" cy="239" r="4" fill="#a64068" stroke="none" stroke-width="0"/>
+<circle cx="326" cy="211" r="4" fill="#a64068" stroke="none" stroke-width="0"/>
+<path d="M244 238 V297" stroke-width="2" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/>
+<path d="M276 283 H370 V297 H340" stroke-width="1.5" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M218 296 V283 H272 V296 Z" stroke-width="1.7" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/>
+<circle cx="285" cy="155" r="4" fill="#006956" stroke="none" stroke-width="0"/>
+<text x="299" y="161" font-size="17" fill="#415c71" font-weight="400" text-anchor="start" data-room="147">Depth samples</text>
+<text x="379" y="262" font-size="17" fill="#415c71" font-weight="700" text-anchor="middle" data-room="111">10 mm gap</text>
+<path d="M216 289 H139 V261" stroke-width="1.7" fill="none" stroke="#415c71" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="63" y="225" font-size="17" fill="#415c71" font-weight="400" text-anchor="start" data-room="102">Possible</text>
+<text x="62" y="247" font-size="17" fill="#415c71" font-weight="400" text-anchor="start" data-room="101">spacer</text>
+<text x="244" y="371" font-size="19" fill="#415c71" font-weight="700" text-anchor="middle" data-room="397">Height offset within 30 mm tolerance</text>
+<rect x="481" y="126" width="567" height="128" rx="13" fill="#f1f5f8" stroke="none" stroke-width="1.5"/>
+<text x="504" y="162" font-size="22" fill="#36556c" font-weight="700" text-anchor="start" data-room="514">Explicit relations only</text>
+<text x="504" y="199" font-size="20" fill="#102d43" font-weight="400" text-anchor="start" data-room="514">No support ID in the vision record.</text>
+<text x="504" y="228" font-size="20" fill="#102d43" font-weight="400" text-anchor="start" data-room="514">The relation stays unresolved.</text>
+<rect x="481" y="271" width="567" height="128" rx="13" fill="#e8f7f1" stroke="none" stroke-width="1.5"/>
+<text x="504" y="307" font-size="22" fill="#006956" font-weight="700" text-anchor="start" data-room="514">With a depth candidate</text>
+<text x="504" y="344" font-size="20" fill="#102d43" font-weight="400" text-anchor="start" data-room="514">Height and footprint checks pass.</text>
+<text x="504" y="373" font-size="20" fill="#102d43" font-weight="400" text-anchor="start" data-room="514">V4 binds the bowl by label in a simulated visit.</text>
+<rect x="32" y="422" width="1016" height="49" rx="8" fill="#f8f5ee" stroke="none" stroke-width="1.5"/>
+<text x="540" y="453" font-size="20" fill="#604a24" font-weight="700" text-anchor="middle" data-room="985">V4 checks the visit only. A hidden spacer leaves direct contact unresolved.</text>
+</g></svg>

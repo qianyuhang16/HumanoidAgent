@@ -1,5 +1,11 @@
 # Primitive VLA — 通用具身 Agent 核心
 
+**V6 · 多步任务规划与离线核验**　[运行示例](examples/chen_v6/README.md) · [实验记录与复现方法](examples/chen_v6/EXPERIMENTS.md) · [V5 假设搜索](examples/chen_hypothesis_search/README.md)
+
+本分支在 `examples/chen_v6/` 增加五条口令的配对回放和独立的局部深度示例。回放只生成技能预览，保留平台原有运行入口与 V4、V5 示例。
+
+![V6 任务分解、计划编译与离线核验流程](examples/chen_v6/figures/architecture.svg)
+
 **V5 hypothesis search.** This branch adds HUME and Qwen hypothesis generation, Fast Downward planning, and verified object discovery to the frozen V4 room-recursive planner. [Run V5](examples/chen_hypothesis_search/README.md) · [Architecture and D3-619 results](examples/chen_hypothesis_search/RESULTS.md).
 
 以可替换的 Planning、Memory 和 Tool System 构成的事件驱动框架。Planning 决定下一步；
